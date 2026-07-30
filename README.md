@@ -185,6 +185,44 @@ selector.
 - `salary_min` cannot be negative
 - `salary_max`, if provided, cannot be less than `salary_min`
 
+## Testing
+
+Tests use `pytest` + `pytest-django` and run against an in-memory SQLite
+database (see `config/settings_test.py`) — they never touch your real MySQL
+database, so `USE_SQLITE`/MySQL setup in `.env` doesn't matter for testing.
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest                                    # run everything
+python -m pytest apps/jobs                          # just the jobs app
+python -m pytest -k "test_create"                   # by name
+python -m pytest --cov=apps --cov-report=term-missing  # with coverage
+```
+
+Test layout:
+
+```
+conftest.py                        # shared fixtures (api_client)
+apps/companies/tests/
+  factories.py                     # CompanyFactory (factory_boy)
+  test_api.py                      # integration: HTTP requests against /api/companies/
+apps/jobs/tests/
+  factories.py                     # JobFactory
+  test_models.py                   # unit: Job model behavior (is_active, __str__, ordering)
+  test_serializers.py              # unit: JobWriteSerializer validation rules
+  test_api.py                      # integration: full CRUD, search, filters, pagination, 404s
+```
+
+**Unit vs. integration, concretely:**
+- `test_models.py` / `test_serializers.py` are unit tests — they instantiate
+  a model or serializer directly and check its behavior in isolation, no
+  HTTP involved.
+- `test_api.py` files are integration tests — they use DRF's `APIClient` to
+  make real HTTP requests through the full stack (URL routing → view →
+  serializer → filter → pagination → database) and assert on the actual
+  JSON response, the same way the Next.js frontend or a `curl` call would
+  see it.
+
 ## Notes / Design Decisions
 
 - **List vs. detail serializers** are split so the listing/search endpoint

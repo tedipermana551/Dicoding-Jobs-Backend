@@ -14,7 +14,7 @@ building impactful products for Dicoding users.</p>
 <ul>
   <li>Collaborate with designers and other stakeholders in analyzing problems and solutions to be built.</li>
   <li>Develop and manage the dicoding.com platform.</li>
-  <li>Write well-designed, easy-to-test, efficient, and clean code.</li>
+  <li>Write well-designed, easy-to-tests, efficient, and clean code.</li>
 </ul>
 <h2>Requirements</h2>
 <ul>
